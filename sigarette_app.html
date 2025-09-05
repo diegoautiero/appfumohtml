@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Risparmia con le Sigarette 🚭</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%);
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 500px;
+            margin: 40px auto;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+            padding: 32px 24px;
+        }
+        h1 {
+            text-align: center;
+            color: #2d6a4f;
+            margin-bottom: 8px;
+        }
+        h2 {
+            color: #457b9d;
+            margin-top: 32px;
+        }
+        label {
+            font-weight: 700;
+            margin-top: 12px;
+            display: block;
+        }
+        input, button, select {
+            width: 100%;
+            padding: 8px;
+            margin-top: 6px;
+            margin-bottom: 16px;
+            border-radius: 6px;
+            border: 1px solid #b7b7b7;
+            font-size: 1rem;
+        }
+        button {
+            background: #2d6a4f;
+            color: #fff;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background: #1b4332;
+        }
+        .goal {
+            background: #f1faee;
+            border-left: 4px solid #457b9d;
+            padding: 12px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+        }
+        .success {
+            color: #2d6a4f;
+            font-weight: bold;
+        }
+        .info {
+            color: #457b9d;
+        }
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 16px;
+        }
+        .table th, .table td {
+            border: 1px solid #b7b7b7;
+            padding: 6px 8px;
+            text-align: left;
+        }
+        .table th {
+            background: #e0eafc;
+        }
+        @media (max-width: 600px) {
+            .container {
+                padding: 16px 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚭 Risparmia con le Sigarette</h1>
+        <p class="info">Tieni traccia dei pacchetti acquistati, calcola i soldi risparmiati e imposta obiettivi di acquisto!</p>
+        <hr>
+        <h2>Pacchetti di sigarette</h2>
+        <label for="price">Prezzo di un pacchetto (€):</label>
+        <input type="number" id="price" min="1" max="20" step="0.1" value="5">
+        <label for="date">Data acquisto:</label>
+        <input type="date" id="date">
+        <button onclick="addPacket()">Aggiungi pacchetto</button>
+        <table class="table" id="packetsTable">
+            <thead>
+                <tr><th>Data</th></tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+        <div id="stats"></div>
+        <hr>
+        <h2>Obiettivi di acquisto (Amazon)</h2>
+        <label for="goalName">Nome prodotto:</label>
+        <input type="text" id="goalName">
+        <label for="goalPrice">Costo prodotto (€):</label>
+        <input type="number" id="goalPrice" min="1" max="10000" step="0.1">
+        <label for="goalLink">Link Amazon:</label>
+        <input type="url" id="goalLink">
+        <button onclick="addGoal()">Aggiungi obiettivo</button>
+        <div id="goals"></div>
+        <hr>
+        <p style="text-align:center;font-size:0.9em;color:#888;">App realizzata con ❤️ da GitHub Copilot</p>
+    </div>
+    <script>
+        // --- LocalStorage helpers ---
+        function getPackets() {
+            return JSON.parse(localStorage.getItem('packets') || '[]');
+        }
+        function setPackets(packets) {
+            localStorage.setItem('packets', JSON.stringify(packets));
+        }
+        function getGoals() {
+            return JSON.parse(localStorage.getItem('goals') || '[]');
+        }
+        function setGoals(goals) {
+            localStorage.setItem('goals', JSON.stringify(goals));
+        }
+        function getPrice() {
+            return parseFloat(document.getElementById('price').value) || 5;
+        }
+        // --- Pacchetti ---
+        function addPacket() {
+            const date = document.getElementById('date').value;
+            if (!date) { alert('Inserisci la data!'); return; }
+            const packets = getPackets();
+            packets.push({ date });
+            setPackets(packets);
+            document.getElementById('date').value = '';
+            renderPackets();
+        }
+        function renderPackets() {
+            const packets = getPackets();
+            const tbody = document.querySelector('#packetsTable tbody');
+            tbody.innerHTML = '';
+            packets.forEach(p => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${p.date}</td>`;
+                tbody.appendChild(tr);
+            });
+            renderStats();
+        }
+        // --- Statistiche ---
+        function renderStats() {
+            const packets = getPackets();
+            const price = getPrice();
+            const spent = packets.length * price;
+            let html = `<div class='info'>Pacchetti acquistati: <b>${packets.length}</b><br>Soldi spesi: <b>€${spent.toFixed(2)}</b></div>`;
+            document.getElementById('stats').innerHTML = html;
+            renderGoals();
+        }
+        // --- Obiettivi ---
+        function addGoal() {
+            const name = document.getElementById('goalName').value.trim();
+            const price = parseFloat(document.getElementById('goalPrice').value);
+            const link = document.getElementById('goalLink').value.trim();
+            if (!name || !price) { alert('Inserisci nome e costo prodotto!'); return; }
+            const goals = getGoals();
+            goals.push({ name, price, link });
+            setGoals(goals);
+            document.getElementById('goalName').value = '';
+            document.getElementById('goalPrice').value = '';
+            document.getElementById('goalLink').value = '';
+            renderGoals();
+        }
+        function renderGoals() {
+            const goals = getGoals();
+            const spent = getPackets().length * getPrice();
+            const container = document.getElementById('goals');
+            container.innerHTML = '';
+            if (goals.length === 0) {
+                container.innerHTML = '<div class="info">Nessun obiettivo impostato.</div>';
+                return;
+            }
+            goals.forEach(obj => {
+                let html = `<div class='goal'><b>${obj.name}</b> - €${obj.price.toFixed(2)}<br>`;
+                if (obj.link) html += `<a href='${obj.link}' target='_blank'>Vedi su Amazon</a><br>`;
+                if (spent < obj.price) {
+                    html += `<span class='info'>Risparmia ancora €${(obj.price-spent).toFixed(2)} per acquistare questo prodotto!</span>`;
+                } else {
+                    html += `<span class='success'>Hai risparmiato abbastanza per acquistare questo prodotto!</span>`;
+                }
+                html += '</div>';
+                container.innerHTML += html;
+            });
+        }
+        // --- Aggiorna prezzo pacchetto ---
+        document.getElementById('price').addEventListener('change', function() {
+            renderStats();
+        });
+        // --- Inizializza ---
+        renderPackets();
+    </script>
+</body>
+</html>
